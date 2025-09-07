@@ -1,53 +1,46 @@
-# To learn more about how to use Nix to configure your environment
-# see: https://developers.google.com/idx/guides/customize-idx-env
+
 { pkgs, ... }: {
-  # Which nixpkgs channel to use.
-  channel = "stable-24.05"; # or "unstable"
-  # Use https://search.nixos.org/packages to find packages
+  # Belirtilen kanaldan paketleri yükler.
+  channel = "stable-24.05";
+  
+  # Geliştirme ortamında kullanılacak paketlerin listesi.
   packages = [
-    # pkgs.go
-    # pkgs.python311
-    # pkgs.python311Packages.pip
-    # pkgs.nodejs_20
-    # pkgs.nodePackages.nodemon
+    pkgs.nodejs_20  # Nuxt.js için Node.js 20'yi ekliyoruz.
   ];
-  # Sets environment variables in the workspace
+  
+  # Ortam değişkenlerini tanımlar.
   env = {};
+
   idx = {
-    # Search for the extensions you want on https://open-vsx.org/ and use "publisher.id"
+    # VS Code eklentilerini belirtir.
     extensions = [
-      # "vscodevim.vim"
-      "google.gemini-cli-vscode-ide-companion"
+      "dbaeumer.vscode-eslint"  # Kod kalitesi için ESLint eklentisi.
+      "google.gemini-cli-vscode-ide-companion" # Gemini AI yardımcısı.
     ];
-    # Enable previews
+    
+    # Geliştirme sunucusu için bir web önizlemesi yapılandırır.
     previews = {
       enable = true;
       previews = {
-        # web = {
-        #   # Example: run "npm run dev" with PORT set to IDX's defined port for previews,
-        #   # and show it in IDX's web preview panel
-        #   command = ["npm" "run" "dev"];
-        #   manager = "web";
-        #   env = {
-        #     # Environment variables to set for your server
-        #     PORT = "$PORT";
-        #   };
-        # };
+        web = {
+          # 'npm run dev' komutunu çalıştırır ve IDX tarafından atanan portu kullanır.
+          command = ["npm" "run" "dev" "--" "--port" "$PORT"];
+          manager = "web";
+        };
       };
     };
-    # Workspace lifecycle hooks
+    
+    # Çalışma alanı yaşam döngüsü kancaları.
     workspace = {
-      # Runs when a workspace is first created
+      # Çalışma alanı ilk oluşturulduğunda çalışır.
       onCreate = {
-        # Example: install JS dependencies from NPM
-        # npm-install = "npm install";
-        # Open editors for the following files by default, if they exist:
-        default.openFiles = [ ".idx/dev.nix" "README.md" ];
+        # npm bağımlılıklarını kurar.
+        npm-install = "npm install";
       };
-      # Runs when the workspace is (re)started
+      # Çalışma alanı yeniden başlatıldığında çalışır.
       onStart = {
-        # Example: start a background task to watch and re-build backend code
-        # watch-backend = "npm run watch-backend";
+        # Geliştirme sunucusunu başlatır.
+        dev-server = "npm run dev";
       };
     };
   };
