@@ -1,0 +1,111 @@
+Gereksinimler
+
+Nuxt.js 3 tabanlı mimari: Uygulama Nuxt 3 kullanılarak oluşturulmalı. Nuxt 3’ün komutel mimarisi, sunucu tarafı rendering (SSR) ve statik site üretimi (SSG) özellikleri ile yüksek performanslı bir yapı sağlar
+nuxt.com
+nuxt.com
+. Bu sayede uygulama sunucuya gerek kalmadan (Cloudflare Pages/Workers gibi edge ortamlarında) hızlı yanıt verebilir. Nuxt’un Nitro motoru kullanılarak /server/api dizinine yerleştirilecek fonksiyonlarla gerektiğinde arka planda veri çekme işlemleri yapılabilir
+nuxt.com
+dev.to
+.
+
+Tailwind CSS ile hızlı geliştirme: Tasarımda Tailwind CSS tercih edilmeli. Tailwind’in utility-first yaklaşımı doğrudan HTML şablonları içinde tutarlı stiller sağlar ve Automatic PurgeCSS ile kullanılmayan CSS’i derleme aşamasında kaldırarak paket boyutunu küçültür
+blueshoe.io
+tailwindcss.com
+. Böylece son kullanıcıya gönderilen CSS çoğu projede 10 KB altında kalır
+tailwindcss.com
+. Hızlı geliştirme ve düşük bellek kullanımı için, Nuxt ile resmi @nuxtjs/tailwindcss modülü entegre edilerek Tailwind yapılandırması otomatik hale getirilmelidir
+blueshoe.io
+tailwindcss.com
+.
+
+Modüler, bileşen odaklı yapı: Uygulama, ek özellikler eklendiğinde kolayca genişleyebilecek modüler bileşenlerle tasarlanmalı. Her sayfa ve işlev (örneğin hesaplama formu, sonuç gösterimi, gezici menü, kullanıcı girişleri) ayrı components veya pages bileşeni olarak hazırlanmalı. Bu, kodun sürdürülebilirliğini artırır ve yapıyı temiz tutar
+nuxt.com
+blueshoe.io
+.
+
+Sunucusuz çalışma (Edge fonksiyonları): Şimdilik geleneksel bir backend altyapısı yok; bu nedenle gerekirse Cloudflare Pages gibi barındırma servislerinin edge fonksiyonları kullanılmalı
+nuxt.com
+dev.to
+. Örneğin Nuxt’un /server/api dizinine koyacağımız dosyalar doğrudan HTTP API uç noktalarına dönüşür
+dev.to
+; bu yolla ilan linklerinden veri çekme veya diğer hesaplama servisleri arka planda çalıştırılabilir.
+
+Yapay zeka entegrasyonu (Gemini vb.): Kod üretimi ve geliştirme asistanlığı için Google Gemini ya da benzeri bir AI kod yardımcısı kullanılmalı. Gemini Code Assist, yazdığınız kodda tamamlama, fonksiyon/blok oluşturma, birim testi yazma ve hata ayıklama desteği sunar
+developers.google.com
+. Bu sayede istenen işlevlerin ve bileşenlerin örnek kodları AI’dan istenebilir veya mevcut kod gözden geçirilip optimize ettirilebilir.
+
+Tasarım
+
+Kullanıcı dostu arayüz: Arayüzde sadelik ve netlik ön planda olmalı. Tailwind’in hazır sınıfları kullanılarak tutarlı tipografi ve renk şeması uygulanmalı. Örneğin gezinti çubuğu, form alanları, butonlar gibi öğeler temizca sınıflandırılmış olmalı. Nuxt sayfalarında Tailwind sınıflarıyla doğrudan stil vererek (örn. class="p-4 bg-gray-100 rounded") tasarım hızlıca şekillendirilebilir
+blueshoe.io
+blueshoe.io
+.
+
+Responsive tasarım ve karanlık mod: Tasarım mobil uyumlu olmalı; Tailwind’in duyarlı sınıf kullanımı sayesinde farklı ekran boyutlarına adapte olmalı. Blueshoe örneğine göre Tailwind, “responsive design without media queries” desteği ve karanlık mod seçenekleriyle bu tür ihtiyaçları kolayca karşılar
+blueshoe.io
+blueshoe.io
+. Dolayısıyla mobil görünüm ve isteğe bağlı karanlık mod (dark mode) eklentileri kolayca eklenebilir.
+
+Modüler UI bileşenleri: Header, form (kira hesaplama), sonuç listesi gibi parçalar yeniden kullanılabilir bileşenler olarak tasarlanmalı. Örneğin bir KiraForm.vue bileşeni tüm hesaplama girişlerini barındırabilir; böylece ileride formda bir değişiklik yapıldığında her sayfada ayrı ayrı müdahale etmek yerine tek bileşene odaklanılır. Bu strateji, sürdürülebilir tasarım sistemi oluşturmayı sağlar
+blueshoe.io
+tailwindcss.com
+.
+
+Minimal stil paketi: Tasarım, gereksiz stil içermemeli. Tailwind’in otomatik CSS temizleme özelliği, yalnızca kullanılan stillerin son pakete dahil edilmesini sağlar
+blueshoe.io
+tailwindcss.com
+. Örneğin boş bir sayfa dağıtıldığında bile paket boyutunun ~700 kB (gzip) civarında olacağı Nuxt3 belgelerinde belirtilmiştir
+nuxt.com
+tailwindcss.com
+. Bu sayede kullanıcılar düşük gecikmeli bir deneyim yaşar.
+
+Yapılacaklar
+
+Proje başlangıcı: AI’ya “Nuxt 3 projesi oluştur” komutuyla başlatın. Örneğin: “Nuxt.js 3 kullanarak yeni bir kirahesapla uygulaması oluştur. Nuxt’un Nitro motoruyla çalışan bir yapı kuralım.” Bu prompt, Nuxt 3 kurulumu (örn. npx nuxi init) ve temel konfigürasyon adımlarını hedefler
+blueshoe.io
+blueshoe.io
+. Ardından @nuxtjs/tailwindcss modülünün kurulması sağlanmalı
+blueshoe.io
+tailwindcss.com
+.
+
+Ana sayfa ve hesaplama formu: “pages/index.vue içinde kira hesaplama formu ekle” gibi bir prompt verin. Form elemanları (kira tutarı, artış oranı, tarih vs.) için Vue bileşenleri oluşturulacak. Bu aşamada AI’dan kullanıcının girdiğini okuyup sonucu hesaplayacak bir metod ya da composable (örn. useKiraHesapla()) üretmesi istenebilir. Prompt örneği: “Kullanıcıdan kirayı ve zam oranını alan bir form bileşeni oluştur. Girişe göre anlık kira artışını hesaplayan bir fonksiyon yaz.” Ayrıca girdi doğrulama ve hata mesajları eklenmeli. Bu kısımda Nuxt’un sayfa bileşenleri ve Vue reaktivite sistemi devreye girer.
+
+Sunucu/Uç nokta ekleme: “Sunucu tarafında bir API rotası oluştur” tarzında bir talimat ekleyin. Örneğin: “Nuxt’un /server/api/ klasörüne hesapla.ts dosyası ekleyerek kira hesabını yapan bir backend fonksiyonu yaz.” Nuxt’ta /server/api/hesapla.ts dosyası oluşturup defineEventHandler kullanarak hesaplama kodunu buraya alabilirsiniz
+dev.to
+. Bu, uygulamanın ihtiyaç duyduğu işlevlerin (örn. ilandan veri çekme) tarayıcı yerine sunucuda çalışmasına izin verir. AI bu rotayı oluştururken $fetch kullanabilir; örneğin const res = await $fetch('/api/hesapla', { method: 'POST', body: {...} }) şeklinde çağırarak formu bağlayabilirsiniz
+nuxt.com
+dev.to
+.
+
+Hata yönetimi ve deney: Uygulamayı test etmesi için AI’dan öneri isteyin. Örneğin: “Form gönderildiğinde oluşabilecek hataları yakalayan ve kullanıcıya gösteren bir mekanizma ekle.” AI’dan, girdi eksikliği veya biçim hatası durumunda uyarı mesajları döndürecek kodlar oluşturmasını bekleyin. Ayrıca Taillwind sınıflarıyla duyarlı bir tasarım (örn. küçük ekranlarda yatay kaydırma olmaması) kontrol edilip iyileştirilmelidir
+blueshoe.io
+.
+
+Versiyon kontrolü ve dokümantasyon: Prompta “Kaynak kodu Git’te tut ve commit mesajları oluştur” diye belirtebilirsiniz. AI’dan, yazdığı kod parçalarını açıklayan ve versiyon kontrolü için yönergeler içeren bir doküman isteyin. Örneğin: “Projeyi Git deposuna ekle, başlık ekle, README.md oluşturup kurulumu ve kullanımı anlat.” Bu komut projeyi düzenli tutar ve ileride eklenecek özellikler için altyapı hazırlar.
+
+Deneysel
+
+İlan linki girişi ve scraping: Deneysel modül olarak “kullanıcının kiralık ilan linkini yapıştırabileceği bir alan ekle” diye bir prompt verin. Örneğin: “Sayfaya bir metin girişi ekle ve kullanıcıdan bir emlak ilanı URL’si almasını sağla. Bu URL ile /server/api/ilan isminde bir fonksiyon çağır, fonksiyon $fetch ile ilan sayfasının HTML’ini indirip gerekli bilgileri çıkartsın (kira, metrekare, vs.).” Bu sayede kullanıcı bir ilan linki yapıştırdığında Nuxt’un server tarafı otomatik olarak sayfayı çeker ve parse eder. (Örneğin const html = await $fetch<string>(url) kullanarak sayfa içeriği alınabilir
+dev.to
+.)
+
+Veri ayrıştırma ve hesaplama entegrasyonu: AI’dan “ilan sayfasından elde edilen verileri hesaplamaya dahil eden kod yazmasını” isteyin. İlanda genellikle kira tutarı, oda sayısı, metrekare gibi bilgiler bulunur. AI bu bilgileri çıkarttıktan sonra önceden yazdığınız hesaplama fonksiyonuna beslemelidir. Prompt örneği: “İlan verisini parse ettikten sonra form inputlarına otomatik dolduran ve hesaplama yapan bir kod oluştur.” Bu, ileride gerçek ilanlardan otomatik veri çekilerek hesaplama yapmaya olanak tanır.
+
+Geri bildirim ve iterasyon: Deneysel kısmı ilk versiyonda tamamladığınızda, kullanıcıdan gelecek yorumlara göre iyileştirme istemeyi unutmayın. Örneğin: “Yeni eklenen ilan linki özelliğini test et ve elde edilen sonuçları kontrol et. Gerekirse hata durumları için açıklayıcı uyarı ekle.” AI’dan bu kullanıcı testlerinden ders çıkartmasını ve gerekirse koddaki eksikleri tamamlamasını rica edin.
+
+Her adım için AI’ya verilecek promptlar net ve detaylı olmalıdır. Yukarıdaki öneriler, Nuxt 3, TailwindCSS ve bulut tabanlı edge fonksiyonları kullanan modüler bir yapıyı hedeflemektedir
+nuxt.com
+blueshoe.io
+. Ayrıca kod tamamlamada Google Gemini (ya da benzeri LLM) araçları kullanmak, otomatik kod üretimini ve hata kontrolünü kolaylaştırır
+developers.google.com
+dev.to
+. Bu listeyle AI’ya gerekli talimatları vererek, projeyi modüler bir şekilde inşa edebilir ve ileride eklenecek deneysel özellikleri daha rahat entegre edebilirsiniz.
+
+Kaynaklar: Bu öneriler Nuxt ve Tailwind’in resmi belgeleri ve topluluk rehberlerine dayanmaktadır
+nuxt.com
+nuxt.com
+blueshoe.io
+tailwindcss.com
+developers.google.com
+dev.to
