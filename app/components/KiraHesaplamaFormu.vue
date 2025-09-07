@@ -39,7 +39,26 @@
         <label for="deposit" class="block text-sm font-medium text-gray-700">Depozito</label>
         <input type="number" id="deposit" v-model.number="deposit"
           class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md border" />
+    </div>
+
+    <!-- Ev Sahibi Değerleri (İsteğe Bağlı) -->
+    <div class="p-4 my-4 bg-gray-50 border rounded-md">
+      <h3 class="text-lg font-medium text-gray-800 mb-3">İsteğe Bağlı: Ev Sahibi Değerleri</h3>
+      <p class="text-sm text-gray-600 mb-4">Eğer ev sahibi standart dışı bir Nebenkosten veya Heizung bedeli belirttiyse, buraya girin. Boş bırakırsanız, standart metrekare çarpımı kullanılır.</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="form_group">
+          <label for="landlord_nebenkosten" class="block text-sm font-medium text-gray-700">Ev Sahibi Nebenkosten</label>
+          <input type="number" id="landlord_nebenkosten" v-model.number="landlordNebenkosten"
+            class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md border" />
+        </div>
+        <div class="form_group">
+          <label for="landlord_heizung" class="block text-sm font-medium text-gray-700">Ev Sahibi Heizung</label>
+          <input type="number" id="landlord_heizung" v-model.number="landlordHeizung"
+            class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md border" />
+        </div>
       </div>
+    </div>
+
     <div class="form_group">
       <label for="house_qm" class="block text-sm font-medium text-gray-700">Evin Metrekaresi (m²)</label>
       <input type="number" id="house_qm" v-model.number="houseQm"
@@ -62,15 +81,14 @@
       :class="{ 'bg-indigo-600 hover:bg-indigo-700 focus:ring-indigo-500': isFormValid, 'bg-gray-400 cursor-not-allowed': !isFormValid }">
       Hesapla
     </button>
-
-    <SonucGoster v-if="sonuclar" :sonuclar="sonuclar" @reset="resetForm" />
   </div>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, defineEmits } from 'vue';
 import { bolgeler } from '~/data/bolgeler';
-import SonucGoster from './SonucGoster.vue';
+
+const emit = defineEmits(['sonuclar']);
 
 const selectedBolge = ref('');
 const kisiSayisi = ref(1);
@@ -80,11 +98,11 @@ const heizungMultiplier = ref(2.4);
 const landlordKaltmiete = ref(null);
 const warmmieteInput = ref(null);
 const deposit = ref(null);
+const landlordNebenkosten = ref(null);
+const landlordHeizung = ref(null);
 
 const gerekliQm = ref(null);
 const kiraUcreti = ref(null);
-
-const sonuclar = ref(null);
 
 const isFormValid = computed(() => {
   return selectedBolge.value &&
@@ -131,48 +149,46 @@ function updateKiraBilgileri() {
   }
 }
 
-function hesapla() {
+async function hesapla() {
   if (!isFormValid.value) {
     return;
   }
 
-  const toplamNebenkosten = houseQm.value * nebenkostenMultiplier.value;
-  const toplamHeizung = houseQm.value * heizungMultiplier.value;
-
-  let kaltmiete;
-  if (deposit.value) {
-    kaltmiete = deposit.value / 3;
-  } else if (warmmieteInput.value) {
-    kaltmiete = warmmieteInput.value - toplamNebenkosten - toplamHeizung;
-  } else if (landlordKaltmiete.value) {
-    kaltmiete = landlordKaltmiete.value;
-  } else {
-    kaltmiete = kiraUcreti.value - toplamNebenkosten;
-  }
-
-  const warmmiete = kaltmiete + toplamHeizung + toplamNebenkosten;
-
-  sonuclar.value = {
-    toplamNebenkosten: parseFloat(toplamNebenkosten.toFixed(2)),
-    toplamHeizung: parseFloat(toplamHeizung.toFixed(2)),
-    kaltmiete: parseFloat(kaltmiete.toFixed(2)),
-    warmmiete: parseFloat(warmmiete.toFixed(2)),
-    izinVerilenKira: kiraUcreti.value,
-    deposit: deposit.value ? parseFloat(deposit.value.toFixed(2)) : null,
+  const inputs = {
+    selectedBolge: selectedBolge.value,
+    kisiSayisi: kisiSayisi.value,
+    houseQm: houseQm.value,
+    nebenkostenMultiplier: nebenkostenMultiplier.value,
+    heizungMultiplier: heizungMultiplier.value,
+    landlordKaltmiete: landlordKaltmiete.value,
+    warmmieteInput: warmmieteInput.value,
+    deposit: deposit.value,
+    landlordNebenkosten: landlordNebenkosten.value,
+    landlordHeizung: landlordHeizung.value,
+    gerekliQm: gerekliQm.value,
+    kiraUcreti: kiraUcreti.value
   };
-}
 
-function resetForm() {
-  selectedBolge.value = '';
-  kisiSayisi.value = 1;
-  houseQm.value = 50;
-  nebenkostenMultiplier.value = 2.4;
-  heizungMultiplier.value = 2.4;
-  landlordKaltmiete.value = null;
-  warmmieteInput.value = null;
-  deposit.value = null;
-  sonuclar.value = null;
-  updateKiraBilgileri();
+  try {
+    const results = await $fetch('/api/hesapla', {
+      method: 'POST',
+      body: {
+        houseQm: houseQm.value,
+        nebenkostenMultiplier: nebenkostenMultiplier.value,
+        heizungMultiplier: heizungMultiplier.value,
+        landlordKaltmiete: landlordKaltmiete.value,
+        warmmieteInput: warmmieteInput.value,
+        deposit: deposit.value,
+        izinVerilenKira: kiraUcreti.value,
+        landlordNebenkosten: landlordNebenkosten.value,
+        landlordHeizung: landlordHeizung.value,
+      }
+    });
+    emit('sonuclar', { results, inputs });
+  } catch (err) {
+    console.error('API call failed:', err);
+    // Optionally, emit an error to the parent to display a message
+  }
 }
 
 updateKiraBilgileri();
